@@ -4,7 +4,7 @@ on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch:        # also lets you trigger a build manually from the GitHub UI
+  workflow_dispatch:
 
 jobs:
   build:
@@ -15,13 +15,13 @@ jobs:
         include:
           - os: windows-latest
             label: windows
-            package-type: exe
+            pkg-type: exe
           - os: macos-latest
             label: mac
-            package-type: dmg
+            pkg-type: dmg
           - os: ubuntu-latest
             label: linux
-            package-type: deb
+            pkg-type: deb
 
     runs-on: ${{ matrix.os }}
 
@@ -29,7 +29,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Liberica JDK bundles JavaFX — required for jpackage to produce a self-contained app
+      # Liberica JDK includes JavaFX in the JRE — jpackage bundles it automatically
+      # via --add-modules without needing separate JavaFX JARs on the classpath.
       - name: Set up Liberica JDK 21 with JavaFX
         uses: actions/setup-java@v4
         with:
@@ -44,56 +45,80 @@ jobs:
           key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
           restore-keys: ${{ runner.os }}-maven-
 
-      - name: Build fat JAR
+      - name: Build with Maven
         run: mvn package -DskipTests -q
 
-      # jpackage creates a native installer with a bundled JRE — no Java install required on user machines
-      - name: Package with jpackage (Windows)
+      # jpackage input: original (non-shaded) JAR + runtime deps, JavaFX excluded.
+      # JavaFX comes from the Liberica JRE that jpackage bundles — no class conflicts.
+      - name: Prepare jpackage input directory
+        shell: bash
+        run: |
+          mkdir -p app-pkg
+          cp target/original-saveyourtokens-1.0.0-SNAPSHOT.jar app-pkg/saveyourtokens.jar
+          mvn dependency:copy-dependencies \
+            -DoutputDirectory=app-pkg \
+            -DincludeScope=runtime \
+            -DexcludeGroupIds=org.openjfx \
+            -q
+
+      # WiX 3.x is required by jpackage to produce a Windows .exe installer.
+      # GitHub Actions windows-latest ships WiX 3.14 but not always on PATH.
+      - name: Add WiX Toolset to PATH (Windows)
         if: matrix.os == 'windows-latest'
+        shell: bash
+        run: echo "C:\Program Files (x86)\WiX Toolset v3.14\bin" >> $GITHUB_PATH
+
+      - name: Package — Windows (.exe installer)
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
         run: |
           jpackage `
-            --input target `
-            --name SaveYourTokens `
-            --main-jar saveyourtokens-1.0.0-SNAPSHOT.jar `
+            --input app-pkg `
+            --main-jar saveyourtokens.jar `
             --main-class com.saveyourtokens.app.Main `
-            --type exe `
-            --app-version 1.0.0 `
+            --name "SaveYourTokens" `
+            --app-version "1.0.0" `
             --description "PDF to Markdown converter for LLM consumption" `
             --vendor "SaveYourTokens" `
+            --add-modules "javafx.controls,javafx.graphics,javafx.base" `
+            --type exe `
             --win-dir-chooser `
             --win-menu `
             --win-shortcut `
             --dest dist
 
-      - name: Package with jpackage (macOS)
+      - name: Package — macOS (.dmg)
         if: matrix.os == 'macos-latest'
         run: |
           jpackage \
-            --input target \
-            --name SaveYourTokens \
-            --main-jar saveyourtokens-1.0.0-SNAPSHOT.jar \
+            --input app-pkg \
+            --main-jar saveyourtokens.jar \
             --main-class com.saveyourtokens.app.Main \
-            --type dmg \
-            --app-version 1.0.0 \
+            --name "SaveYourTokens" \
+            --app-version "1.0.0" \
             --description "PDF to Markdown converter for LLM consumption" \
             --vendor "SaveYourTokens" \
+            --add-modules "javafx.controls,javafx.graphics,javafx.base" \
+            --type dmg \
             --dest dist
 
-      - name: Package with jpackage (Linux)
+      - name: Package — Linux (.deb)
         if: matrix.os == 'ubuntu-latest'
         run: |
           jpackage \
-            --input target \
-            --name saveyourtokens \
-            --main-jar saveyourtokens-1.0.0-SNAPSHOT.jar \
+            --input app-pkg \
+            --main-jar saveyourtokens.jar \
             --main-class com.saveyourtokens.app.Main \
-            --type deb \
-            --app-version 1.0.0 \
+            --name "saveyourtokens" \
+            --app-version "1.0.0" \
             --description "PDF to Markdown converter for LLM consumption" \
             --vendor "SaveYourTokens" \
+            --add-modules "javafx.controls,javafx.graphics,javafx.base" \
+            --type deb \
+            --linux-shortcut \
             --dest dist
 
-      - name: Upload installer
+      - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: SaveYourTokens-${{ matrix.label }}
@@ -105,15 +130,17 @@ jobs:
     needs: build
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
-      - name: Download all installers
+      - name: Download all platform installers
         uses: actions/download-artifact@v4
         with:
           path: installers
           merge-multiple: true
 
-      - name: Create release with installers
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: installers/**
