@@ -1,0 +1,268 @@
+/* ============================================================
+   SaveYourTokens — Apple-inspired stylesheet
+   Design language: iOS/macOS Human Interface Guidelines
+   ============================================================ */
+
+/* ── Base ─────────────────────────────────────────────────── */
+.root {
+    -fx-background-color: #F2F2F7;
+    -fx-font-family: "Helvetica Neue", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: #1C1C1E;
+}
+
+/* ── App header ───────────────────────────────────────────── */
+.app-header {
+    -fx-background-color: #F2F2F7;
+    -fx-padding: 22 24 12 24;
+}
+
+.app-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1C1C1E;
+    -fx-letter-spacing: -0.5px;
+}
+
+.app-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #8E8E93;
+}
+
+/* ── Drop zone ────────────────────────────────────────────── */
+.drop-zone {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14px;
+    -fx-border-color: #E5E5EA;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 14px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.07), 10, 0, 0, 2);
+}
+
+.drop-zone.drag-over {
+    -fx-border-color: #007AFF;
+    -fx-border-style: dashed;
+    -fx-border-width: 2;
+    -fx-background-color: #EBF3FF;
+}
+
+.drop-hint {
+    -fx-text-fill: #C7C7CC;
+    -fx-font-size: 15px;
+}
+
+/* ── File list ────────────────────────────────────────────── */
+.file-list-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 4;
+}
+
+.file-list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.file-list-view .list-cell:selected,
+.file-list-view .list-cell:selected:focused {
+    -fx-background-color: transparent;
+}
+
+.file-list-view:focused {
+    -fx-background-color: transparent;
+}
+
+/* Scroll bar styling */
+.file-list-view .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+.file-list-view .scroll-bar:vertical .thumb {
+    -fx-background-color: #C7C7CC;
+    -fx-background-radius: 4px;
+}
+
+.file-cell {
+    -fx-background-color: #F7F7F9;
+    -fx-background-radius: 9px;
+    -fx-padding: 10 14 10 14;
+}
+
+.file-cell:hover {
+    -fx-background-color: #EBEBF0;
+}
+
+.file-name-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1C1C1E;
+}
+
+.file-meta-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8E8E93;
+}
+
+/* ── Status indicators ────────────────────────────────────── */
+.status-pending {
+    -fx-text-fill: #C7C7CC;
+    -fx-font-size: 15px;
+}
+
+.status-running {
+    -fx-text-fill: #007AFF;
+    -fx-font-size: 15px;
+}
+
+.status-done {
+    -fx-text-fill: #34C759;
+    -fx-font-size: 15px;
+}
+
+.status-failed {
+    -fx-text-fill: #FF3B30;
+    -fx-font-size: 15px;
+}
+
+/* ── Progress bar ─────────────────────────────────────────── */
+.progress-bar {
+    -fx-pref-height: 6px;
+    -fx-background-radius: 3px;
+}
+
+.progress-bar .track {
+    -fx-background-color: #E5E5EA;
+    -fx-background-radius: 3px;
+    -fx-border-width: 0;
+}
+
+.progress-bar .bar {
+    -fx-background-color: linear-gradient(to right, #007AFF, #34AADC);
+    -fx-background-radius: 3px;
+    -fx-background-insets: 0;
+}
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.button {
+    -fx-background-color: #E5E5EA;
+    -fx-background-radius: 8px;
+    -fx-text-fill: #1C1C1E;
+    -fx-font-size: 13px;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+    -fx-border-width: 0;
+}
+
+.button:hover {
+    -fx-background-color: #D1D1D6;
+}
+
+.button:pressed {
+    -fx-background-color: #C7C7CC;
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}
+
+.button-primary {
+    -fx-background-color: #007AFF;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8 22 8 22;
+    -fx-background-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 122, 255, 0.30), 8, 0, 0, 2);
+}
+
+.button-primary:hover {
+    -fx-background-color: #0070E8;
+}
+
+.button-primary:pressed {
+    -fx-background-color: #0060CC;
+    -fx-scale-x: 0.97;
+    -fx-scale-y: 0.97;
+}
+
+.button-primary:disabled {
+    -fx-background-color: #C7C7CC;
+    -fx-text-fill: #F2F2F7;
+    -fx-effect: none;
+}
+
+.button-ghost {
+    -fx-background-color: transparent;
+    -fx-text-fill: #8E8E93;
+    -fx-padding: 4 8 4 8;
+    -fx-font-size: 12px;
+}
+
+.button-ghost:hover {
+    -fx-text-fill: #FF3B30;
+    -fx-background-color: transparent;
+}
+
+/* ── Action bar ───────────────────────────────────────────── */
+.action-bar {
+    -fx-background-color: rgba(242, 242, 247, 0.95);
+    -fx-border-color: #E5E5EA;
+    -fx-border-width: 1 0 0 0;
+}
+
+.output-path-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #8E8E93;
+}
+
+/* ── Log console ──────────────────────────────────────────── */
+.log-header {
+    -fx-background-color: #F2F2F7;
+    -fx-padding: 8 14 8 14;
+    -fx-border-color: #E5E5EA;
+    -fx-border-width: 1 0 0 0;
+}
+
+.log-title {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #8E8E93;
+}
+
+.log-text-area {
+    -fx-font-family: "SF Mono", "Menlo", "Consolas", "Courier New", monospace;
+    -fx-font-size: 11px;
+    -fx-text-fill: #D1D1D6;
+    -fx-control-inner-background: #1C1C1E;
+    -fx-background-color: #1C1C1E;
+    -fx-background-insets: 0;
+    -fx-padding: 8 12 8 12;
+}
+
+.log-text-area .content {
+    -fx-background-color: #1C1C1E;
+}
+
+.log-text-area .scroll-bar:vertical .thumb {
+    -fx-background-color: #3A3A3C;
+    -fx-background-radius: 4px;
+}
+
+/* ── Separator ────────────────────────────────────────────── */
+.separator .line {
+    -fx-border-color: #E5E5EA;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* ── Split pane ───────────────────────────────────────────── */
+.split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.split-pane > .split-pane-divider {
+    -fx-background-color: #E5E5EA;
+    -fx-padding: 0 0 2 0;
+}
+
+/* ── Alerts ───────────────────────────────────────────────── */
+.dialog-pane {
+    -fx-background-color: #F2F2F7;
+    -fx-font-family: "Helvetica Neue", "Arial", sans-serif;
+}
