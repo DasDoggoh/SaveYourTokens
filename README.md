@@ -18,35 +18,63 @@ complaints, no token-wasting screenshots.
 
 ---
 
-## Requirements
+## Download a pre-built installer
 
-| Dependency | Version | Notes |
-| --- | --- | --- |
-| Java | 21+ | OpenJDK or Oracle JDK |
-| Maven | 3.8+ | For building |
-| Tesseract | any | **Optional** — only needed for scanned PDFs |
+Go to the [Releases](../../releases) page and download the installer for your platform:
 
-Install Tesseract on Linux:
+| Platform | File |
+| --- | --- |
+| Windows | `SaveYourTokens-1.0.0.exe` — runs the installer, no Java required |
+| macOS | `SaveYourTokens-1.0.0.dmg` |
+| Linux | `saveyourtokens_1.0.0_amd64.deb` |
+
+To trigger a new build, push a version tag:
 ```bash
-sudo apt install tesseract-ocr tesseract-ocr-eng
+git tag v1.0.0
+git push origin v1.0.0
 ```
+
+GitHub Actions then builds native installers for all three platforms automatically.
 
 ---
 
-## Running
+## Build from source
+
+### Requirements
+
+| Dependency | Version | Notes |
+| --- | --- | --- |
+| Java | 21+ | Any distribution that includes JavaFX (e.g. Liberica, Azul Zulu FX) |
+| Maven | 3.8+ | Or use IntelliJ's bundled Maven |
+| Tesseract | any | **Optional** — only needed for scanned PDFs |
+
+### IntelliJ IDEA (Community Edition)
+
+1. **File → Open** — select the `SaveYourTokens` folder; IntelliJ detects `pom.xml` and imports automatically
+2. Wait for Maven to download dependencies (first run only)
+3. Open the **Maven** panel on the right → **Plugins → javafx → javafx:run** — click to launch
+
+   Alternatively, create a Run Configuration manually:
+   - Main class: `com.saveyourtokens.app.Main`
+   - VM options: `--add-modules javafx.controls,javafx.graphics,javafx.base`
+
+### Command line
 
 ```bash
-# Development
 mvn javafx:run
-
-# Build fat JAR (for local use on same OS)
-mvn package
-java -jar target/saveyourtokens-1.0.0-SNAPSHOT.jar
 ```
 
-> **Note on distribution:** JavaFX native libraries are platform-specific. The fat JAR
-> works on the machine it was built on. For cross-platform distribution use
-> `jlink` + `jpackage` (JDK 14+).
+### Optional: Tesseract OCR (for scanned PDFs)
+
+```bash
+# Linux / WSL
+sudo apt install tesseract-ocr tesseract-ocr-eng
+
+# macOS
+brew install tesseract
+
+# Windows — download from https://github.com/UB-Mannheim/tesseract/wiki
+```
 
 ---
 
