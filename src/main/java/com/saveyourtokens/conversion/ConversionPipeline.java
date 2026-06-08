@@ -24,18 +24,24 @@ import java.util.List;
  */
 public class ConversionPipeline {
 
-    private final List<PipelineStage> stages;
+    private final AppConfig config;
 
     public ConversionPipeline(AppConfig config) {
+        this.config = config;
+    }
+
+    private List<PipelineStage> buildStages() {
         List<PipelineStage> list = new ArrayList<>();
         list.add(new TextExtractionStage());
         list.add(new TableExtractionStage());
-        list.add(new ImageExtractionStage());
+        if (config.isIncludeImages()) {
+            list.add(new ImageExtractionStage());
+        }
         if (config.isOcrEnabled()) {
             list.add(new OcrStage());
         }
         list.add(new StructureAssemblerStage());
-        this.stages = List.copyOf(list);
+        return List.copyOf(list);
     }
 
     /**
@@ -52,7 +58,7 @@ public class ConversionPipeline {
         try (PDDocument doc = PdfLoader.open(job.getPdfPath())) {
             DocumentStructure structure = new DocumentStructure();
 
-            for (PipelineStage stage : stages) {
+            for (PipelineStage stage : buildStages()) {
                 if (job.isCancelled()) {
                     throw new java.util.concurrent.CancellationException("Cancelled by user");
                 }

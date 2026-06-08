@@ -5,6 +5,7 @@ public class AppConfig {
 
     private boolean ocrEnabled = false;
     private float outputDpi = 150f;
+    private boolean includeImages = true;
 
     public boolean isOcrEnabled() {
         return ocrEnabled;
@@ -20,5 +21,13 @@ public class AppConfig {
 
     public void setOutputDpi(float outputDpi) {
         this.outputDpi = outputDpi;
+    }
+
+    public boolean isIncludeImages() {
+        return includeImages;
+    }
+
+    public void setIncludeImages(boolean includeImages) {
+        this.includeImages = includeImages;
     }
 }
