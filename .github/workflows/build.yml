@@ -55,13 +55,15 @@ jobs:
       - name: Build with Maven
         run: mvn package -DskipTests -q
 
-      # jpackage input: original (non-shaded) JAR + runtime deps, JavaFX excluded.
+      # jpackage input: ProGuard-obfuscated app JAR + runtime deps, JavaFX excluded.
       # JavaFX comes from the Liberica JRE that jpackage bundles — no class conflicts.
+      # The obfuscate Maven profile auto-activates on Liberica JDK+FX (javafx.base.jmod
+      # is present), so mvn package produces target/saveyourtokens-obfuscated.jar.
       - name: Prepare jpackage input directory
         shell: bash
         run: |
           mkdir -p app-pkg
-          cp target/original-saveyourtokens-1.0.0-SNAPSHOT.jar app-pkg/saveyourtokens.jar
+          cp target/saveyourtokens-obfuscated.jar app-pkg/saveyourtokens.jar
           mvn dependency:copy-dependencies \
             -DoutputDirectory=app-pkg \
             -DincludeScope=runtime \

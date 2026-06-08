@@ -174,4 +174,71 @@
     </plugins>
   </build>
 
+  <!--
+    Obfuscation profile — auto-activates when Liberica JDK+FX is present
+    (i.e. ${java.home}/jmods/javafx.base.jmod exists).
+    Standard OpenJDK without JavaFX jmods skips this profile automatically.
+  -->
+  <profiles>
+    <profile>
+      <id>obfuscate</id>
+      <activation>
+        <file>
+          <exists>${java.home}/jmods/javafx.base.jmod</exists>
+        </file>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>com.github.wvengen</groupId>
+            <artifactId>proguard-maven-plugin</artifactId>
+            <version>2.6.0</version>
+            <executions>
+              <execution>
+                <id>obfuscate-jar</id>
+                <phase>package</phase>
+                <goals><goal>proguard</goal></goals>
+              </execution>
+            </executions>
+            <configuration>
+              <proguardVersion>7.4.2</proguardVersion>
+              <!-- Input: original (non-shaded) JAR created by maven-shade-plugin -->
+              <injar>original-${project.build.finalName}.jar</injar>
+              <!-- Output: separate filename — ProGuard cannot write to its own input file -->
+              <outjar>saveyourtokens-obfuscated.jar</outjar>
+              <obfuscate>true</obfuscate>
+              <addMavenDescriptor>false</addMavenDescriptor>
+              <!-- Add runtime deps as library JARs so ProGuard resolves all references -->
+              <includeDependency>true</includeDependency>
+              <includeDependencyInjar>false</includeDependencyInjar>
+              <!-- JDK 21 + JavaFX modules (available in Liberica JDK+FX) -->
+              <libs>
+                <lib>${java.home}/jmods/java.base.jmod(!**.jar;!module-info.class)</lib>
+                <lib>${java.home}/jmods/java.desktop.jmod(!**.jar;!module-info.class)</lib>
+                <lib>${java.home}/jmods/java.logging.jmod(!**.jar;!module-info.class)</lib>
+                <lib>${java.home}/jmods/java.xml.jmod(!**.jar;!module-info.class)</lib>
+                <lib>${java.home}/jmods/java.sql.jmod(!**.jar;!module-info.class)</lib>
+                <lib>${java.home}/jmods/java.management.jmod(!**.jar;!module-info.class)</lib>
+                <lib>${java.home}/jmods/java.net.http.jmod(!**.jar;!module-info.class)</lib>
+                <lib>${java.home}/jmods/java.naming.jmod(!**.jar;!module-info.class)</lib>
+                <lib>${java.home}/jmods/java.rmi.jmod(!**.jar;!module-info.class)</lib>
+                <lib>${java.home}/jmods/javafx.base.jmod(!**.jar;!module-info.class)</lib>
+                <lib>${java.home}/jmods/javafx.controls.jmod(!**.jar;!module-info.class)</lib>
+                <lib>${java.home}/jmods/javafx.graphics.jmod(!**.jar;!module-info.class)</lib>
+              </libs>
+              <proguardInclude>${project.basedir}/proguard.conf</proguardInclude>
+            </configuration>
+            <dependencies>
+              <dependency>
+                <groupId>com.guardsquare</groupId>
+                <artifactId>proguard-base</artifactId>
+                <version>7.4.2</version>
+              </dependency>
+            </dependencies>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+
 </project>
