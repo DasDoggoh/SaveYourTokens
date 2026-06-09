@@ -33,8 +33,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: claude/pdf-markdown-converter-r0YUA
 
       # Liberica JDK includes JavaFX in the JRE — jpackage bundles it automatically
       # via --add-modules without needing separate JavaFX JARs on the classpath.
@@ -55,13 +53,47 @@ jobs:
       - name: Build with Maven
         run: mvn package -DskipTests -q
 
-      # jpackage input: original (non-shaded) JAR + runtime deps, JavaFX excluded.
+      # Obfuscate the application JAR with ProGuard before it is bundled by jpackage.
+      # Maven runtime deps (including JavaFX) are passed as ProGuard library JARs so
+      # it correctly preserves methods that override library types (e.g. PDFTextStripper).
+      # JDK interface methods (Callable.call) are preserved via explicit keep rules in
+      # proguard.conf; -dontshrink avoids the need for JDK jmod files as library jars.
+      - name: Obfuscate application JAR with ProGuard
+        shell: bash
+        run: |
+          PG_VER=7.4.2
+          curl -fsSL \
+            "https://github.com/Guardsquare/proguard/releases/download/v${PG_VER}/proguard-${PG_VER}.zip" \
+            -o proguard.zip
+          unzip -q proguard.zip
+          PG_JAR=$(find . -name "proguard.jar" | head -1)
+
+          # Copy ALL runtime deps (including JavaFX) as ProGuard library JARs so it
+          # knows which methods belong to library types and must not be renamed.
+          mkdir -p proguard-libs
+          mvn -q dependency:copy-dependencies \
+            -DoutputDirectory=proguard-libs \
+            -DincludeScope=runtime
+
+          # Write one -libraryjars line per JAR (paths are relative, no spaces)
+          > proguard-libs.conf
+          for jar in proguard-libs/*.jar; do
+            echo "-libraryjars '${jar}'" >> proguard-libs.conf
+          done
+
+          java -jar "$PG_JAR" \
+            @proguard.conf \
+            @proguard-libs.conf \
+            -injars  target/original-saveyourtokens-1.0.0-SNAPSHOT.jar \
+            -outjars target/saveyourtokens-obfuscated.jar
+
+      # jpackage input: ProGuard-obfuscated app JAR + runtime deps, JavaFX excluded.
       # JavaFX comes from the Liberica JRE that jpackage bundles — no class conflicts.
       - name: Prepare jpackage input directory
         shell: bash
         run: |
           mkdir -p app-pkg
-          cp target/original-saveyourtokens-1.0.0-SNAPSHOT.jar app-pkg/saveyourtokens.jar
+          cp target/saveyourtokens-obfuscated.jar app-pkg/saveyourtokens.jar
           mvn dependency:copy-dependencies \
             -DoutputDirectory=app-pkg \
             -DincludeScope=runtime \
@@ -75,6 +107,20 @@ jobs:
         shell: bash
         run: echo "C:\Program Files (x86)\WiX Toolset v3.14\bin" >> $GITHUB_PATH
 
+      - name: Resolve app version
+        id: ver
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+          elif [[ -n "${{ inputs.version }}" ]]; then
+            VER="${{ inputs.version }}"
+            VER="${VER#v}"
+          else
+            VER="0.0.0-dev"
+          fi
+          echo "app_version=${VER}" >> "$GITHUB_OUTPUT"
+
       - name: Package — Windows (.exe installer)
         if: matrix.os == 'windows-latest'
         shell: pwsh
@@ -84,7 +130,7 @@ jobs:
             --main-jar saveyourtokens.jar `
             --main-class com.saveyourtokens.app.Main `
             --name "SaveYourTokens" `
-            --app-version "1.0.0" `
+            --app-version "${{ steps.ver.outputs.app_version }}" `
             --description "PDF to Markdown converter for LLM consumption" `
             --vendor "SaveYourTokens" `
             --add-modules "javafx.controls,javafx.graphics,javafx.base" `
@@ -102,7 +148,7 @@ jobs:
             --main-jar saveyourtokens.jar \
             --main-class com.saveyourtokens.app.Main \
             --name "SaveYourTokens" \
-            --app-version "1.0.0" \
+            --app-version "${{ steps.ver.outputs.app_version }}" \
             --description "PDF to Markdown converter for LLM consumption" \
             --vendor "SaveYourTokens" \
             --add-modules "javafx.controls,javafx.graphics,javafx.base" \
@@ -117,7 +163,7 @@ jobs:
             --main-jar saveyourtokens.jar \
             --main-class com.saveyourtokens.app.Main \
             --name "saveyourtokens" \
-            --app-version "1.0.0" \
+            --app-version "${{ steps.ver.outputs.app_version }}" \
             --description "PDF to Markdown converter for LLM consumption" \
             --vendor "SaveYourTokens" \
             --add-modules "javafx.controls,javafx.graphics,javafx.base" \

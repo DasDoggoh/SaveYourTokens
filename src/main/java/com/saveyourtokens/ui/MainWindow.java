@@ -90,7 +90,12 @@ public class MainWindow {
                 this::handleAddFiles,
                 this::handleSaveTo,
                 this::handleConvert,
-                this::handleClear);
+                this::handleClear,
+                config.isIncludeImages(),
+                (obs, oldVal, newVal) -> {
+                    config.setIncludeImages(newVal);
+                    AppConfigPersistence.save(config);
+                });
         return actionBar;
     }
 
