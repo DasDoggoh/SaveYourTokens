@@ -107,6 +107,20 @@ jobs:
         shell: bash
         run: echo "C:\Program Files (x86)\WiX Toolset v3.14\bin" >> $GITHUB_PATH
 
+      - name: Resolve app version
+        id: ver
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+          elif [[ -n "${{ inputs.version }}" ]]; then
+            VER="${{ inputs.version }}"
+            VER="${VER#v}"
+          else
+            VER="0.0.0-dev"
+          fi
+          echo "app_version=${VER}" >> "$GITHUB_OUTPUT"
+
       - name: Package — Windows (.exe installer)
         if: matrix.os == 'windows-latest'
         shell: pwsh
@@ -116,7 +130,7 @@ jobs:
             --main-jar saveyourtokens.jar `
             --main-class com.saveyourtokens.app.Main `
             --name "SaveYourTokens" `
-            --app-version "1.0.0" `
+            --app-version "${{ steps.ver.outputs.app_version }}" `
             --description "PDF to Markdown converter for LLM consumption" `
             --vendor "SaveYourTokens" `
             --add-modules "javafx.controls,javafx.graphics,javafx.base" `
@@ -134,7 +148,7 @@ jobs:
             --main-jar saveyourtokens.jar \
             --main-class com.saveyourtokens.app.Main \
             --name "SaveYourTokens" \
-            --app-version "1.0.0" \
+            --app-version "${{ steps.ver.outputs.app_version }}" \
             --description "PDF to Markdown converter for LLM consumption" \
             --vendor "SaveYourTokens" \
             --add-modules "javafx.controls,javafx.graphics,javafx.base" \
@@ -149,7 +163,7 @@ jobs:
             --main-jar saveyourtokens.jar \
             --main-class com.saveyourtokens.app.Main \
             --name "saveyourtokens" \
-            --app-version "1.0.0" \
+            --app-version "${{ steps.ver.outputs.app_version }}" \
             --description "PDF to Markdown converter for LLM consumption" \
             --vendor "SaveYourTokens" \
             --add-modules "javafx.controls,javafx.graphics,javafx.base" \
