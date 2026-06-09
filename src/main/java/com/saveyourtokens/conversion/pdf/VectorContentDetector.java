@@ -9,14 +9,18 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Scans a page's content stream to determine whether it contains significant
- * vector graphics (diagrams, charts, figures) beyond plain text and simple
- * table borders.
+ * Scans a page's content stream to determine whether it contains vector
+ * graphics (diagrams, charts, figures) that should be captured as a page render.
  *
- * Three independent signals are checked:
- *  - Bezier curves (c/v/y operators): indicate arrows, rounded shapes, etc.
- *  - Fill operations (f/B/etc.): filled nodes, shaded boxes — rare in plain tables.
- *  - High subpath count (m/re > 30): dense line-based diagrams (graphs, flowcharts).
+ * Three independent signals, any one of which triggers a render:
+ *  - Any Bezier curve (c/v/y): arrows, rounded shapes, circles.
+ *  - Any fill operation (f/B/etc.): filled nodes, shaded boxes.
+ *  - More than 3 subpaths (m/re): even a small diagram of a few rectangles
+ *    exceeds this; only a completely path-free page does not.
+ *
+ * Pure text pages in typical PDFs have zero path operations and are never
+ * rendered. Pages with any drawn content — table borders, diagrams, figures —
+ * are rendered so that the LLM consumer receives the full visual context.
  */
 public class VectorContentDetector extends PDFStreamEngine {
 
@@ -29,7 +33,7 @@ public class VectorContentDetector extends PDFStreamEngine {
         fillCount = 0;
         hasCurves = false;
         processPage(page);
-        return hasCurves || fillCount > 2 || subpathCount > 30;
+        return hasCurves || fillCount > 0 || subpathCount > 3;
     }
 
     @Override
