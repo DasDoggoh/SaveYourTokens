@@ -1,5 +1,6 @@
 package com.saveyourtokens.conversion.stage;
 
+import com.saveyourtokens.conversion.pdf.VectorContentDetector;
 import com.saveyourtokens.io.ImageExporter;
 import com.saveyourtokens.model.ConversionJob;
 import com.saveyourtokens.model.DocumentStructure;
@@ -79,9 +80,15 @@ public class ImageExtractionStage implements PipelineStage {
                 }
             }
 
-            // If this page appears to be mostly graphical (many large embedded images),
-            // also render a composite page view at lower DPI for context.
-            if (embeddedCount >= 3) {
+            // Render the page as a PNG when it contains embedded images or significant
+            // vector graphics (diagrams, charts, flowcharts drawn as paths).
+            boolean hasVector = false;
+            try {
+                hasVector = new VectorContentDetector().hasSignificantContent(page);
+            } catch (IOException e) {
+                // non-fatal; skip vector detection for this page
+            }
+            if (embeddedCount >= 3 || hasVector) {
                 imageCounter++;
                 String baseName = pdfBase + "-p" + pageNumber + "-page";
                 try {
