@@ -17,12 +17,15 @@ public class ActionBar extends HBox {
     private final ProgressBar aggregateProgress;
     private final Label progressCountLabel;
     private final Button convertButton;
+    private final CheckBox includeImagesCheckBox;
 
     public ActionBar(
             Runnable onAddFiles,
             Runnable onSaveTo,
             Runnable onConvert,
-            Runnable onClear) {
+            Runnable onClear,
+            boolean includeImagesDefault,
+            javafx.beans.value.ChangeListener<Boolean> onIncludeImagesChanged) {
 
         getStyleClass().add(StyleConstants.ACTION_BAR);
         setAlignment(Pos.CENTER_LEFT);
@@ -46,6 +49,10 @@ public class ActionBar extends HBox {
         Button saveToButton = new Button("Save To…");
         saveToButton.setOnAction(e -> onSaveTo.run());
 
+        includeImagesCheckBox = new CheckBox("Include images");
+        includeImagesCheckBox.setSelected(includeImagesDefault);
+        includeImagesCheckBox.selectedProperty().addListener(onIncludeImagesChanged);
+
         Separator sep = new Separator(Orientation.VERTICAL);
         sep.setPrefHeight(24);
 
@@ -66,6 +73,7 @@ public class ActionBar extends HBox {
         getChildren().addAll(
                 addButton, clearButton,
                 leftSpacer,
+                includeImagesCheckBox,
                 outputPathLabel, saveToButton,
                 sep,
                 aggregateProgress, progressCountLabel,
