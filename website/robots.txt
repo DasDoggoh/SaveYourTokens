@@ -1,0 +1,10 @@
+# Malmö Flyttjänst
+User-agent: *
+Allow: /
+
+# Nothing under these is useful in an index
+Disallow: /wp-admin/
+Disallow: /*?s=
+Disallow: /*?replytocom=
+
+Sitemap: https://www.flyttjanst.com/sitemap.xml
